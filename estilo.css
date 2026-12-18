@@ -1,0 +1,41 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #f2f5f7; color: #17252f; font: 17px/1.45 system-ui, Ubuntu, "Segoe UI", Arial, sans-serif; }
+header { background: #0d4f66; color: #fff; padding: 12px 24px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 20px; margin: 0 0 14px; }
+main { max-width: 900px; margin: 22px auto; padding: 0 16px; }
+.caja { background: #fff; border: 1px solid #d3dde3; border-radius: 8px; padding: 22px; margin-bottom: 20px; }
+button { font: inherit; padding: 11px 18px; border: 1px solid #0d6e8c; border-radius: 6px; background: #fff; color: #0d5f7a; cursor: pointer; }
+button.principal { background: #0d6e8c; color: #fff; font-weight: 600; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus { outline: 3px solid #f0a202; outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }
+#zona { border: 2px dashed #8fa2ad; border-radius: 8px; padding: 28px 16px; text-align: center; }
+#zona.encima { border-color: #0d6e8c; background: #e6f3f7; }
+#zona p { font-size: 19px; margin: 0 0 14px; }
+#zona button, .fila button { margin: 4px; }
+.fila { margin: 0 -4px 8px; }
+.activo { background: #e4f4ea; color: #0b5a31; border-radius: 6px; padding: 10px 14px; margin: 14px 0 0; overflow-wrap: anywhere; }
+fieldset { border: 1px solid #d3dde3; border-radius: 6px; padding: 10px 14px 12px; margin: 0 0 10px; }
+legend { color: #4b5f6b; padding: 0 6px; }
+fieldset label { display: inline-block; margin-right: 22px; padding: 4px 0; cursor: pointer; }
+input[type=radio], input[type=checkbox] { width: 18px; height: 18px; vertical-align: -3px; margin: 0 6px 0 0; }
+.falta { background: #fff6e0; }
+.falta p { margin: 0 0 8px; }
+.falta input { font: inherit; padding: 7px 9px; border: 1px solid #8fa2ad; border-radius: 6px; margin: 0 8px 8px 0; width: 150px; }
+.falta input.ancho { width: 270px; max-width: 100%; }
+td .sec { border-color: #8fa2ad; color: #4b5f6b; margin-left: 6px; }
+#avance { margin-top: 18px; }
+progress { width: 100%; height: 22px; }
+#resumen, #estadoBajar { font-weight: 600; margin: 8px 0; overflow-wrap: anywhere; }
+#problemas { margin: 0 0 12px; padding-left: 20px; color: #a32014; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3eaee; }
+td:first-child { overflow-wrap: anywhere; }
+td button { padding: 6px 12px; font-size: 15px; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 600px) {
+  .caja { padding: 16px; }
+  th:nth-child(3), td:nth-child(3) { display: none; }
+}

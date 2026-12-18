@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Carga PDF</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header><h1>Carga PDF</h1></header>
+
+<main id="sinAcceso" hidden>
+  <section class="caja"><h2 id="motivo"></h2><p id="motivoDetalle"></p></section>
+</main>
+
+<main id="panel" hidden>
+  <section class="caja">
+    <h2>1. Subir</h2>
+    <div id="zona">
+      <p>Arrastra aquí todos los PDF</p>
+      <button id="elegir" class="principal">Elegir PDF</button>
+      <button id="vigilar">Subir solo desde una carpeta</button>
+      <input id="archivos" type="file" accept=".pdf,application/pdf" multiple hidden>
+    </div>
+    <p id="estadoVigilar" class="activo" hidden></p>
+    <div id="avance" hidden>
+      <progress id="barra" max="1" value="0"></progress>
+      <p id="resumen" role="status"></p>
+      <ul id="problemas"></ul>
+      <button id="reintentar" hidden>Reintentar los que fallaron</button>
+    </div>
+  </section>
+
+  <section class="caja">
+    <h2>2. Descargar</h2>
+    <div class="fila">
+      <button id="bajarTodos" class="principal" disabled>Descargar todos</button>
+      <button id="automatico">Descargar solo, sin apretar nada</button>
+    </div>
+    <fieldset>
+      <legend>Cómo descargar</legend>
+      <label><input type="radio" name="qr" id="sinQr" checked> Sin QR</label>
+      <label><input type="radio" name="qr" id="conQr"> Con QR, nombre y RUT</label>
+      <label class="aparte"><input type="checkbox" id="borrar" checked> Borrar de internet al descargar</label>
+    </fieldset>
+    <p id="estadoAuto" class="activo" hidden></p>
+    <p id="estadoBajar" role="status"></p>
+    <p id="vacio">No hay PDF esperando.</p>
+    <table id="tabla" hidden>
+      <thead><tr><th>Archivo</th><th>Subido</th><th>Peso</th><th><span class="oculto">Acción</span></th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
