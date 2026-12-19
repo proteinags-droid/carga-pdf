@@ -14,6 +14,7 @@ button:focus:not(:focus-visible) { outline: none; }
 #zona { border: 2px dashed #8fa2ad; border-radius: 8px; padding: 28px 16px; text-align: center; }
 #zona.encima { border-color: #0d6e8c; background: #e6f3f7; }
 #zona p { font-size: 19px; margin: 0 0 14px; }
+#zona p.nota, .nota { font-size: 15px; color: #4b5f6b; margin: 8px 0 0; }
 #zona button, .fila button { margin: 4px; }
 .fila { margin: 0 -4px 8px; }
 .activo { background: #e4f4ea; color: #0b5a31; border-radius: 6px; padding: 10px 14px; margin: 14px 0 0; overflow-wrap: anywhere; }

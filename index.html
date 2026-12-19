@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>Carga PDF</title>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=2">
 </head>
 <body>
 <header><h1>Carga PDF</h1></header>
@@ -20,10 +20,13 @@
   <section class="caja">
     <h2>1. Subir</h2>
     <div id="zona">
-      <p>Arrastra aquí todos los PDF</p>
+      <p>Arrastra aquí los PDF, ZIP u otros archivos</p>
       <button id="elegir" class="principal">Elegir PDF</button>
-      <button id="vigilar">Subir solo desde una carpeta</button>
+      <button id="elegirOtros">Elegir ZIP u otros archivos</button>
+      <button id="vigilar">Subir solo los PDF de una carpeta</button>
       <input id="archivos" type="file" accept=".pdf,application/pdf" multiple hidden>
+      <input id="otros" type="file" multiple hidden>
+      <p class="nota">Hasta 15 MB por archivo.</p>
     </div>
     <p id="estadoVigilar" class="activo" hidden></p>
     <div id="avance" hidden>
@@ -45,10 +48,11 @@
       <label><input type="radio" name="qr" id="sinQr" checked> Sin QR</label>
       <label><input type="radio" name="qr" id="conQr"> Con QR, nombre y RUT</label>
       <label class="aparte"><input type="checkbox" id="borrar" checked> Borrar de internet al descargar</label>
+      <p class="nota">El QR se pone solo en los PDF. Los demás archivos se descargan tal como se subieron.</p>
     </fieldset>
     <p id="estadoAuto" class="activo" hidden></p>
     <p id="estadoBajar" role="status"></p>
-    <p id="vacio">No hay PDF esperando.</p>
+    <p id="vacio">No hay archivos esperando.</p>
     <table id="tabla" hidden>
       <thead><tr><th>Archivo</th><th>Subido</th><th>Peso</th><th><span class="oculto">Acción</span></th></tr></thead>
       <tbody id="filas"></tbody>
@@ -56,6 +60,6 @@
   </section>
 </main>
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

@@ -1,12 +1,12 @@
-/* Carga PDF: sube PDF desde un computador y los descarga en otro.
-   Un PDF se borra de internet solo después de quedar guardado y verificado (o se conserva, si se desmarca el tick). */
+/* Carga PDF: sube PDF (y ZIP u otros archivos) desde un computador y los descarga en otro.
+   Un archivo se borra de internet solo después de quedar guardado y verificado (o se conserva, si se desmarca el tick). */
 (function () {
   'use strict';
   var MAX = 15 * 1024 * 1024, A_LA_VEZ = 3, CADA = 20000;
   var $ = function (id) { return document.getElementById(id); };
   var llave = '', lista = [], fallidos = [];
   var subiendo = false, bajando = false, carpetaSubir = null, carpetaBajar = null, auto = false;
-  var cola = [], total = 0, listos = 0, repetidos = 0;
+  var cola = [], total = 0, listos = 0, repetidos = 0, soloPdf = true;
   var vistos = {};                       // archivos de la carpeta vigilada ya tratados
   var fichas = {};                       // por PDF: { pide, rut, nombre } cuando falta identificar a la persona
 
@@ -18,7 +18,7 @@
     return new Promise(function (ok, mal) {
       var r = new FileReader();
       r.onload = function () { ok(r.result); };
-      r.onerror = function () { mal(new Error('No se pudo leer el archivo.')); };
+      r.onerror = function () { mal(new Error('no se pudo leer. Si es una carpeta, comprímela en ZIP')); };
       r[modo](archivo);
     });
   }
@@ -35,11 +35,16 @@
   }
   function peso(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
   function limpio(nombre) {
-    var base = String(nombre).split(/[\\/]/).pop().replace(/[\x00-\x1f\x7f<>:"|?*]/g, '_').replace(/\.pdf$/i, '').replace(/^[. ]+|[. ]+$/g, '').slice(0, 120);
-    return (base || 'documento') + '.pdf';
+    var t = String(nombre).split(/[\\/]/).pop().replace(/[\x00-\x1f\x7f<>:"|?*]/g, '_').replace(/^[. ]+|[. ]+$/g, ''), p = partes(t);
+    return (p.base.replace(/[. ]+$/, '').slice(0, 120) || 'documento') + (esPdf(t) ? '.pdf' : p.ext);
   }
+  function partes(nombre) {                 // «informe.zip» -> informe + .zip
+    var m = /^(.*?)(\.[^.\s]{1,12})?$/.exec(nombre);
+    return { base: m[1], ext: m[2] || '' };
+  }
+  function esPdf(nombre) { return /\.pdf$/i.test(nombre); }
   function espera(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-  function plural(n) { return n + ' PDF'; }
+  function plural(n) { return n + (soloPdf ? ' PDF' : n === 1 ? ' archivo' : ' archivos'); }
 
   // ---- servidor (texto plano: evita la consulta previa CORS, que Google no responde)
   function pedir(accion, datos, intentos) {
@@ -62,20 +67,24 @@
   // ---- subir
   function subirUno(archivo) {
     if (archivo.size > MAX) return Promise.reject(new Error('pesa más de 15 MB'));
+    if (!archivo.size) return Promise.reject(new Error('está vacío o es una carpeta. Las carpetas se comprimen en ZIP'));
+    var nombre = archivo.name;
     return leer(archivo, 'readAsArrayBuffer').then(function (buf) {
-      var b = new Uint8Array(buf);
-      if (!tieneTexto(b, '%PDF-', 0, 1024)) throw new Error('no es un PDF');
-      if (!tieneTexto(b, '%%EOF', b.length - 2048, b.length)) throw new Error('está incompleto o dañado');
+      var b = new Uint8Array(buf), pdf = tieneTexto(b, '%PDF-', 0, 1024);
+      if (pdf && !partes(nombre).ext) nombre += '.pdf';       // PDF guardado sin extensión
+      if (esPdf(nombre) && !pdf) throw new Error('no es un PDF');
+      if (esPdf(nombre) && !tieneTexto(b, '%%EOF', b.length - 2048, b.length)) throw new Error('está incompleto o dañado');
       return Promise.all([huella(buf), leer(new Blob([buf]), 'readAsDataURL')]);
     }).then(function (r) {
-      return pedir('subir', { id: r[0], nombre: limpio(archivo.name), tam: archivo.size, datos: r[1].slice(r[1].indexOf(',') + 1) }, 2);
+      return pedir('subir', { id: r[0], nombre: limpio(nombre), tam: archivo.size, datos: r[1].slice(r[1].indexOf(',') + 1) }, 2);
     });
   }
   function encolar(archivos) {
     archivos = Array.prototype.slice.call(archivos);
     if (!archivos.length) return Promise.resolve();
-    if (!subiendo) { total = listos = repetidos = 0; fallidos = []; $('problemas').textContent = ''; }
+    if (!subiendo) { total = listos = repetidos = 0; soloPdf = true; fallidos = []; $('problemas').textContent = ''; }
     total += archivos.length;
+    soloPdf = soloPdf && archivos.every(function (a) { return esPdf(a.name); });
     cola = cola.concat(archivos);
     $('avance').hidden = false;
     $('reintentar').hidden = true;
@@ -124,7 +133,7 @@
   function alternarVigilar() {
     if (carpetaSubir) {
       carpetaSubir = null;
-      $('vigilar').textContent = 'Subir solo desde una carpeta';
+      $('vigilar').textContent = 'Subir solo los PDF de una carpeta';
       $('estadoVigilar').hidden = true;
       return;
     }
@@ -225,10 +234,10 @@
 
   // ---- descargar
   async function guardarEnCarpeta(nombre, bytes) {
-    var base = nombre.replace(/\.pdf$/i, ''), final = nombre, n = 2;
+    var p = partes(nombre), final = nombre, n = 2;
     for (;;) {                                   // nunca reemplaza un archivo existente
       try { await carpetaBajar.getFileHandle(final); } catch (e) { if (e.name === 'NotFoundError') break; throw e; }
-      final = base + ' (' + n++ + ').pdf';
+      final = p.base + ' (' + n++ + ')' + p.ext;
     }
     var h = await carpetaBajar.getFileHandle(final, { create: true }), w = await h.createWritable();
     await w.write(bytes);
@@ -236,7 +245,7 @@
     if (await huella(await leer(await h.getFile(), 'readAsArrayBuffer')) !== await huella(bytes)) throw new Error('no quedó bien guardado');
   }
   async function guardarSuelto(nombre, bytes) {  // navegadores sin acceso a carpetas
-    var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), a = document.createElement('a');
+    var url = URL.createObjectURL(new Blob([bytes], { type: esPdf(nombre) ? 'application/pdf' : 'application/octet-stream' })), a = document.createElement('a');
     a.href = url; a.download = nombre;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
@@ -261,13 +270,13 @@
         var r = await pedir('bajar', { id: i.id }, 2), bytes = deBase64(r.datos);
         if (await huella(bytes) !== i.id) throw new Error('llegó dañado');
         var nombre = limpio(i.nombre);
-        if (qr) {
+        if (qr && esPdf(nombre)) {
           await listoSello();
           var quien = manual || await SELLO.identificar(bytes, i.nombre);
           if (quien.motivo) { fichas[i.id] = { pide: quien.motivo, rut: quien.rut, nombre: quien.nombre }; faltan++; continue; }
           try { bytes = await SELLO.poner(bytes, { rut: quien.rut, nombre: quien.nombre, fecha: new Date(i.fecha) }); }
           catch (e) { fichas[i.id] = { pide: e.message, rut: quien.rut, nombre: quien.nombre }; faltan++; continue; }
-          nombre = limpio(quien.rut + ' ' + quien.nombre);
+          nombre = limpio(quien.rut + ' ' + quien.nombre + '.pdf');
         }
         if (carpetaBajar) await guardarEnCarpeta(nombre, bytes);
         else await guardarSuelto(nombre, bytes);
@@ -335,6 +344,8 @@
   if (!window.showDirectoryPicker) { $('vigilar').hidden = true; $('automatico').hidden = true; }
   $('elegir').onclick = function () { $('archivos').click(); };
   $('archivos').onchange = function () { var a = Array.prototype.slice.call(this.files); this.value = ''; encolar(a).catch(function () {}); };
+  $('elegirOtros').onclick = function () { $('otros').click(); };
+  $('otros').onchange = $('archivos').onchange;
   $('vigilar').onclick = alternarVigilar;
   $('reintentar').onclick = function () { encolar(fallidos.slice()).catch(function () {}); };
   $('bajarTodos').onclick = function () { bajarConCarpeta(porBajar()); };
